@@ -37,10 +37,12 @@ import {
   calcularDesconto,
   STATUS_CONFIG,
 } from '@/lib/types'
-import type { Orcamento, OrcamentoStatus } from '@/lib/types'
+import type { Orcamento, OrcamentoStatus, OficinaConfig } from '@/lib/types'
+import { DownloadPDFButton } from './download-pdf-button'
 
 interface OrcamentoDetailProps {
   orcamento: Orcamento
+  oficina: OficinaConfig | null
 }
 
 const STATUS_OPTIONS: { value: OrcamentoStatus; label: string }[] = [
@@ -50,7 +52,7 @@ const STATUS_OPTIONS: { value: OrcamentoStatus; label: string }[] = [
   { value: 'concluido', label: 'Concluído' },
 ]
 
-export function OrcamentoDetail({ orcamento }: OrcamentoDetailProps) {
+export function OrcamentoDetail({ orcamento, oficina }: OrcamentoDetailProps) {
   const router = useRouter()
   const [status, setStatus] = useState<OrcamentoStatus>(orcamento.status)
   const [updatingStatus, setUpdatingStatus] = useState(false)
@@ -117,11 +119,14 @@ export function OrcamentoDetail({ orcamento }: OrcamentoDetailProps) {
         showBack
         backHref="/orcamentos"
         actions={
-          <Link href={`/orcamentos/${orcamento.id}/editar`}>
-            <Button variant="outline" size="sm">
-              <Edit className="h-4 w-4" />
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <DownloadPDFButton orcamento={orcamento} oficina={oficina} />
+            <Link href={`/orcamentos/${orcamento.id}/editar`}>
+              <Button variant="outline" size="sm">
+                <Edit className="h-4 w-4" />
+              </Button>
+            </Link>
+          </div>
         }
       />
       <PageContainer>
