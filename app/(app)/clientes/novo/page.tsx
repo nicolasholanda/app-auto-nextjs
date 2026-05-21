@@ -13,11 +13,13 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
 import { AlertCircle, Save } from 'lucide-react'
+import { maskTelefone, maskCPFCNPJ, validateTelefone, validateCPFCNPJ, stripMask } from '@/lib/masks'
 
 export default function NovoClientePage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | null>>({})
 
   const [form, setForm] = useState({
     nome: '',
@@ -32,7 +34,11 @@ export default function NovoClientePage() {
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
+    let masked = value
+    if (name === 'telefone') masked = maskTelefone(value)
+    else if (name === 'cpf_cnpj') masked = maskCPFCNPJ(value)
+    setForm((prev) => ({ ...prev, [name]: masked }))
+    setFieldErrors((prev) => ({ ...prev, [name]: null }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -41,6 +47,13 @@ export default function NovoClientePage() {
 
     if (!form.nome.trim()) {
       setError('O nome é obrigatório')
+      return
+    }
+
+    const telefoneError = validateTelefone(form.telefone)
+    const cpfCnpjError = validateCPFCNPJ(form.cpf_cnpj)
+    if (telefoneError || cpfCnpjError) {
+      setFieldErrors({ telefone: telefoneError, cpf_cnpj: cpfCnpjError })
       return
     }
 
@@ -60,8 +73,8 @@ export default function NovoClientePage() {
     const { error: insertError } = await supabase.from('clientes').insert({
       user_id: user.id,
       nome: form.nome.trim(),
-      cpf_cnpj: form.cpf_cnpj.trim() || null,
-      telefone: form.telefone.trim() || null,
+      cpf_cnpj: stripMask(form.cpf_cnpj) || null,
+      telefone: stripMask(form.telefone) || null,
       email: form.email.trim() || null,
       endereco: form.endereco.trim() || null,
       observacoes: form.observacoes.trim() || null,
@@ -111,7 +124,11 @@ export default function NovoClientePage() {
                   placeholder="000.000.000-00"
                   value={form.cpf_cnpj}
                   onChange={handleChange}
+                  className={fieldErrors.cpf_cnpj ? 'border-destructive' : ''}
                 />
+                {fieldErrors.cpf_cnpj && (
+                  <p className="text-xs text-destructive">{fieldErrors.cpf_cnpj}</p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -123,7 +140,11 @@ export default function NovoClientePage() {
                   placeholder="(00) 00000-0000"
                   value={form.telefone}
                   onChange={handleChange}
+                  className={fieldErrors.telefone ? 'border-destructive' : ''}
                 />
+                {fieldErrors.telefone && (
+                  <p className="text-xs text-destructive">{fieldErrors.telefone}</p>
+                )}
               </div>
 
               <div className="space-y-2">

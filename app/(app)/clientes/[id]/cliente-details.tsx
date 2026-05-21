@@ -39,6 +39,7 @@ import {
 } from 'lucide-react'
 import { formatarData, STATUS_CONFIG } from '@/lib/types'
 import type { Cliente, Veiculo, Orcamento } from '@/lib/types'
+import { maskTelefone, maskCPFCNPJ, validateTelefone, validateCPFCNPJ, initTelefone, initCPFCNPJ, stripMask } from '@/lib/masks'
 
 interface ClienteDetailsProps {
   cliente: Cliente
@@ -56,11 +57,15 @@ export function ClienteDetails({
   const [loading, setLoading] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | null>>(() => ({
+    telefone: validateTelefone(cliente.telefone || ''),
+    cpf_cnpj: validateCPFCNPJ(cliente.cpf_cnpj || ''),
+  }))
 
   const [form, setForm] = useState({
     nome: cliente.nome,
-    cpf_cnpj: cliente.cpf_cnpj || '',
-    telefone: cliente.telefone || '',
+    cpf_cnpj: initCPFCNPJ(cliente.cpf_cnpj),
+    telefone: initTelefone(cliente.telefone),
     email: cliente.email || '',
     endereco: cliente.endereco || '',
     observacoes: cliente.observacoes || '',
@@ -70,7 +75,11 @@ export function ClienteDetails({
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
+    let masked = value
+    if (name === 'telefone') masked = maskTelefone(value)
+    else if (name === 'cpf_cnpj') masked = maskCPFCNPJ(value)
+    setForm((prev) => ({ ...prev, [name]: masked }))
+    setFieldErrors((prev) => ({ ...prev, [name]: null }))
   }
 
   const handleSave = async () => {
@@ -81,6 +90,13 @@ export function ClienteDetails({
       return
     }
 
+    const telefoneError = validateTelefone(form.telefone)
+    const cpfCnpjError = validateCPFCNPJ(form.cpf_cnpj)
+    if (telefoneError || cpfCnpjError) {
+      setFieldErrors({ telefone: telefoneError, cpf_cnpj: cpfCnpjError })
+      return
+    }
+
     setLoading(true)
 
     const supabase = createClient()
@@ -88,8 +104,8 @@ export function ClienteDetails({
       .from('clientes')
       .update({
         nome: form.nome.trim(),
-        cpf_cnpj: form.cpf_cnpj.trim() || null,
-        telefone: form.telefone.trim() || null,
+        cpf_cnpj: stripMask(form.cpf_cnpj) || null,
+        telefone: stripMask(form.telefone) || null,
         email: form.email.trim() || null,
         endereco: form.endereco.trim() || null,
         observacoes: form.observacoes.trim() || null,
@@ -187,16 +203,25 @@ export function ClienteDetails({
                     name="cpf_cnpj"
                     value={form.cpf_cnpj}
                     onChange={handleChange}
+                    className={fieldErrors.cpf_cnpj ? 'border-destructive' : ''}
                   />
+                  {fieldErrors.cpf_cnpj && (
+                    <p className="text-xs text-destructive">{fieldErrors.cpf_cnpj}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="telefone">Telefone</Label>
                   <Input
                     id="telefone"
                     name="telefone"
+                    type="tel"
                     value={form.telefone}
                     onChange={handleChange}
+                    className={fieldErrors.telefone ? 'border-destructive' : ''}
                   />
+                  {fieldErrors.telefone && (
+                    <p className="text-xs text-destructive">{fieldErrors.telefone}</p>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="email">Email</Label>
@@ -231,7 +256,7 @@ export function ClienteDetails({
               <div className="space-y-3">
                 {cliente.cpf_cnpj && (
                   <p className="text-sm text-muted-foreground">
-                    CPF/CNPJ: {cliente.cpf_cnpj}
+                    CPF/CNPJ: {initCPFCNPJ(cliente.cpf_cnpj)}
                   </p>
                 )}
                 {cliente.telefone && (
@@ -240,7 +265,7 @@ export function ClienteDetails({
                     className="flex items-center gap-2 text-sm text-foreground"
                   >
                     <Phone className="h-4 w-4 text-muted-foreground" />
-                    {cliente.telefone}
+                    {initTelefone(cliente.telefone)}
                   </a>
                 )}
                 {cliente.email && (
@@ -273,7 +298,6 @@ export function ClienteDetails({
           </CardContent>
         </Card>
 
-        {/* Veículos do cliente */}
         <Card className="mb-4">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-base font-medium">Veículos</CardTitle>
@@ -313,7 +337,6 @@ export function ClienteDetails({
           </CardContent>
         </Card>
 
-        {/* Orçamentos do cliente */}
         <Card className="mb-4">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-base font-medium">Orçamentos</CardTitle>
@@ -360,7 +383,6 @@ export function ClienteDetails({
           </CardContent>
         </Card>
 
-        {/* Ações */}
         <AlertDialog>
           <AlertDialogTrigger asChild>
             <Button

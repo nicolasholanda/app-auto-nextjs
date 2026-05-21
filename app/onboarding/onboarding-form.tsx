@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
 import { AlertCircle, Wrench, ArrowRight } from 'lucide-react'
+import { maskTelefone, maskCNPJ, validateTelefone, validateCNPJ, stripMask } from '@/lib/masks'
 
 interface OnboardingFormProps {
   userId: string
@@ -18,6 +19,7 @@ export function OnboardingForm({ userId }: OnboardingFormProps) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | null>>({})
 
   const [form, setForm] = useState({
     nome_oficina: '',
@@ -28,7 +30,11 @@ export function OnboardingForm({ userId }: OnboardingFormProps) {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
+    let masked = value
+    if (name === 'telefone') masked = maskTelefone(value)
+    else if (name === 'cnpj') masked = maskCNPJ(value)
+    setForm((prev) => ({ ...prev, [name]: masked }))
+    setFieldErrors((prev) => ({ ...prev, [name]: null }))
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -40,14 +46,21 @@ export function OnboardingForm({ userId }: OnboardingFormProps) {
       return
     }
 
+    const telefoneError = validateTelefone(form.telefone)
+    const cnpjError = validateCNPJ(form.cnpj)
+    if (telefoneError || cnpjError) {
+      setFieldErrors({ telefone: telefoneError, cnpj: cnpjError })
+      return
+    }
+
     setLoading(true)
     const supabase = createClient()
 
     const { error: insertError } = await supabase.from('oficina_config').insert({
       user_id: userId,
       nome_oficina: form.nome_oficina.trim(),
-      cnpj: form.cnpj.trim() || null,
-      telefone: form.telefone.trim() || null,
+      cnpj: stripMask(form.cnpj) || null,
+      telefone: stripMask(form.telefone) || null,
       endereco: form.endereco.trim() || null,
     })
 
@@ -64,7 +77,6 @@ export function OnboardingForm({ userId }: OnboardingFormProps) {
   return (
     <div className="flex min-h-svh flex-col items-center justify-center bg-background px-4 py-12">
       <div className="w-full max-w-sm">
-
         <div className="mb-8 flex flex-col items-center text-center">
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary">
             <Wrench className="h-8 w-8 text-primary-foreground" />
@@ -107,7 +119,11 @@ export function OnboardingForm({ userId }: OnboardingFormProps) {
               placeholder="(00) 00000-0000"
               value={form.telefone}
               onChange={handleChange}
+              className={fieldErrors.telefone ? 'border-destructive' : ''}
             />
+            {fieldErrors.telefone && (
+              <p className="text-xs text-destructive">{fieldErrors.telefone}</p>
+            )}
           </div>
 
           <div className="space-y-2">
@@ -118,7 +134,11 @@ export function OnboardingForm({ userId }: OnboardingFormProps) {
               placeholder="00.000.000/0001-00"
               value={form.cnpj}
               onChange={handleChange}
+              className={fieldErrors.cnpj ? 'border-destructive' : ''}
             />
+            {fieldErrors.cnpj && (
+              <p className="text-xs text-destructive">{fieldErrors.cnpj}</p>
+            )}
           </div>
 
           <div className="space-y-2">

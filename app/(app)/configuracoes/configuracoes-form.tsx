@@ -13,6 +13,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
 import { AlertCircle, Save, Building2, Phone, MapPin, FileText, ImageIcon, Upload, Trash2, LogOut } from 'lucide-react'
 import type { OficinaConfig } from '@/lib/types'
+import { maskTelefone, maskCNPJ, validateTelefone, validateCNPJ, initTelefone, initCNPJ, stripMask } from '@/lib/masks'
 
 interface ConfiguracoesFormProps {
   config: OficinaConfig | null
@@ -54,18 +55,26 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
   const [uploadingLogo, setUploadingLogo] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string | null>>(() => ({
+    telefone: validateTelefone(config?.telefone || ''),
+    cnpj: validateCNPJ(config?.cnpj || ''),
+  }))
 
   const [form, setForm] = useState({
     nome_oficina: config?.nome_oficina || '',
-    cnpj: config?.cnpj || '',
-    telefone: config?.telefone || '',
+    cnpj: initCNPJ(config?.cnpj),
+    telefone: initTelefone(config?.telefone),
     endereco: config?.endereco || '',
     logo_url: config?.logo_url || '',
   })
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
-    setForm((prev) => ({ ...prev, [name]: value }))
+    let masked = value
+    if (name === 'telefone') masked = maskTelefone(value)
+    else if (name === 'cnpj') masked = maskCNPJ(value)
+    setForm((prev) => ({ ...prev, [name]: masked }))
+    setFieldErrors((prev) => ({ ...prev, [name]: null }))
     setSuccess(false)
   }
 
@@ -126,6 +135,13 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
       return
     }
 
+    const telefoneError = validateTelefone(form.telefone)
+    const cnpjError = validateCNPJ(form.cnpj)
+    if (telefoneError || cnpjError) {
+      setFieldErrors({ telefone: telefoneError, cnpj: cnpjError })
+      return
+    }
+
     setLoading(true)
     const supabase = createClient()
 
@@ -135,8 +151,8 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
         {
           user_id: userId,
           nome_oficina: form.nome_oficina.trim(),
-          cnpj: form.cnpj.trim() || null,
-          telefone: form.telefone.trim() || null,
+          cnpj: stripMask(form.cnpj) || null,
+          telefone: stripMask(form.telefone) || null,
           endereco: form.endereco.trim() || null,
           logo_url: form.logo_url.trim() || null,
           updated_at: new Date().toISOString(),
@@ -205,7 +221,11 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
                   placeholder="00.000.000/0001-00"
                   value={form.cnpj}
                   onChange={handleChange}
+                  className={fieldErrors.cnpj ? 'border-destructive' : ''}
                 />
+                {fieldErrors.cnpj && (
+                  <p className="text-xs text-destructive">{fieldErrors.cnpj}</p>
+                )}
               </div>
             </CardContent>
           </Card>
@@ -227,7 +247,11 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
                   placeholder="(00) 00000-0000"
                   value={form.telefone}
                   onChange={handleChange}
+                  className={fieldErrors.telefone ? 'border-destructive' : ''}
                 />
+                {fieldErrors.telefone && (
+                  <p className="text-xs text-destructive">{fieldErrors.telefone}</p>
+                )}
               </div>
             </CardContent>
           </Card>

@@ -13,6 +13,7 @@ import {
   formatarData,
 } from '@/lib/types'
 import type { Orcamento, OficinaConfig } from '@/lib/types'
+import { initTelefone, initCNPJ, initCPFCNPJ } from '@/lib/masks'
 
 const c = {
   navy: '#0f2744',
@@ -245,17 +246,17 @@ export function OrcamentoPDF({ orcamento, oficina }: OrcamentoPDFProps) {
             ) : null}
             <Text style={s.oficinaNome}>{nomeOficina}</Text>
             {oficina?.cnpj ? (
-              <Text style={s.oficinaSub}>CNPJ: {oficina.cnpj}</Text>
+              <Text style={s.oficinaSub}>CNPJ: {initCNPJ(oficina.cnpj)}</Text>
             ) : null}
             {oficina?.telefone ? (
-              <Text style={s.oficinaSub}>Tel: {oficina.telefone}</Text>
+              <Text style={s.oficinaSub}>Tel: {initTelefone(oficina.telefone)}</Text>
             ) : null}
             {oficina?.endereco ? (
               <Text style={s.oficinaSub}>{oficina.endereco}</Text>
             ) : null}
           </View>
           <View style={s.headerRight}>
-            <Text style={s.orcamentoLabel}>ORCAMENTO</Text>
+            <Text style={s.orcamentoLabel}>ORÇAMENTO</Text>
             <Text style={s.orcamentoNumero}>#{numFormatado}</Text>
             <Text style={s.orcamentoDate}>Emissão: {dataEmissao}</Text>
             <Text style={s.orcamentoDate}>Validade: {dataValidadeStr}</Text>
@@ -274,13 +275,13 @@ export function OrcamentoPDF({ orcamento, oficina }: OrcamentoPDFProps) {
             {orcamento.cliente?.cpf_cnpj ? (
               <>
                 <Text style={s.infoLabel}>CPF / CNPJ</Text>
-                <Text style={s.infoValue}>{orcamento.cliente.cpf_cnpj}</Text>
+                <Text style={s.infoValue}>{initCPFCNPJ(orcamento.cliente.cpf_cnpj)}</Text>
               </>
             ) : null}
             {orcamento.cliente?.telefone ? (
               <>
                 <Text style={s.infoLabel}>Telefone</Text>
-                <Text style={s.infoValue}>{orcamento.cliente.telefone}</Text>
+                <Text style={s.infoValue}>{initTelefone(orcamento.cliente.telefone)}</Text>
               </>
             ) : null}
             {orcamento.cliente?.email ? (
@@ -333,7 +334,7 @@ export function OrcamentoPDF({ orcamento, oficina }: OrcamentoPDFProps) {
 
         {/* ── Tabela de Itens ────────────────────────── */}
         <View style={s.tableSection}>
-          <Text style={s.sectionTitle}>SERVICOS E PECAS</Text>
+          <Text style={s.sectionTitle}>SERVIÇOS E PEÇAS</Text>
 
           <View style={s.tableHeader}>
             <Text style={[s.thText, s.colTipo]}>Tipo</Text>
@@ -392,7 +393,7 @@ export function OrcamentoPDF({ orcamento, oficina }: OrcamentoPDFProps) {
         {/* ── Observações / Garantia ─────────────────── */}
         {orcamento.observacoes ? (
           <View style={s.obsSection}>
-            <Text style={s.sectionTitle}>OBSERVACOES E GARANTIA</Text>
+            <Text style={s.sectionTitle}>OBSERVAÇÕES E GARANTIA</Text>
             <View style={s.obsBox}>
               <Text style={s.obsText}>{orcamento.observacoes}</Text>
             </View>
