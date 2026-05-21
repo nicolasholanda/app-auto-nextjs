@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Spinner } from '@/components/ui/spinner'
-import { AlertCircle, Save, Building2, Phone, MapPin, FileText, ImageIcon, Upload, Trash2 } from 'lucide-react'
+import { AlertCircle, Save, Building2, Phone, MapPin, FileText, ImageIcon, Upload, Trash2, LogOut } from 'lucide-react'
 import type { OficinaConfig } from '@/lib/types'
 
 interface ConfiguracoesFormProps {
@@ -50,6 +50,7 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
   const router = useRouter()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [loading, setLoading] = useState(false)
+  const [loggingOut, setLoggingOut] = useState(false)
   const [uploadingLogo, setUploadingLogo] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -102,6 +103,14 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
       setUploadingLogo(false)
       e.target.value = ''
     }
+  }
+
+  const handleLogout = async () => {
+    setLoggingOut(true)
+    const supabase = createClient()
+    await supabase.auth.signOut()
+    router.push('/auth/login')
+    router.refresh()
   }
 
   const handleRemoveLogo = () => {
@@ -336,6 +345,22 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
             )}
           </Button>
         </form>
+
+        <div className="mt-6 border-t pt-6">
+          <Button
+            variant="ghost"
+            className="w-full text-muted-foreground hover:text-destructive"
+            onClick={handleLogout}
+            disabled={loggingOut}
+          >
+            {loggingOut ? (
+              <Spinner className="mr-2 h-4 w-4" />
+            ) : (
+              <LogOut className="mr-2 h-4 w-4" />
+            )}
+            {loggingOut ? 'Saindo...' : 'Sair da conta'}
+          </Button>
+        </div>
       </PageContainer>
     </>
   )

@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Plus, ChevronRight } from 'lucide-react'
-import { formatarMoeda, formatarData, STATUS_CONFIG } from '@/lib/types'
+import { formatarMoeda, formatarData, calcularTotalOrcamento, STATUS_CONFIG } from '@/lib/types'
 import type { Orcamento } from '@/lib/types'
 
 interface RecentOrcamentosProps {
@@ -66,7 +66,7 @@ export function RecentOrcamentos({ orcamentos }: RecentOrcamentosProps) {
                     </div>
                     <div className="text-right">
                       <p className="font-semibold text-foreground">
-                        {formatarMoeda(0)}
+                        {formatarMoeda(calcularTotalOrcamento(orcamento))}
                       </p>
                     </div>
                     <ChevronRight className="h-5 w-5 text-muted-foreground" />

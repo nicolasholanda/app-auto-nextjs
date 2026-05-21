@@ -21,7 +21,7 @@ export default async function DashboardPage() {
   const [clientesResult, veiculosResult, orcamentosResult] = await Promise.all([
     supabase.from('clientes').select('id', { count: 'exact', head: true }),
     supabase.from('veiculos').select('id', { count: 'exact', head: true }),
-    supabase.from('orcamentos').select('*').order('created_at', { ascending: false }),
+    supabase.from('orcamentos').select('*, itens:orcamento_itens(quantidade, valor_unitario)').order('created_at', { ascending: false }),
   ])
 
   const orcamentos = orcamentosResult.data || []

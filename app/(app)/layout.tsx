@@ -16,6 +16,16 @@ export default async function AppLayout({
     redirect('/auth/login')
   }
 
+  const { data: config } = await supabase
+    .from('oficina_config')
+    .select('id')
+    .eq('user_id', user.id)
+    .maybeSingle()
+
+  if (!config) {
+    redirect('/onboarding')
+  }
+
   return (
     <div className="flex min-h-svh flex-col bg-background">
       {children}

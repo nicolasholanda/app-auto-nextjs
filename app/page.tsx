@@ -8,7 +8,13 @@ export default async function HomePage() {
   } = await supabase.auth.getUser()
 
   if (user) {
-    redirect('/dashboard')
+    const { data: config } = await supabase
+      .from('oficina_config')
+      .select('id')
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    redirect(config ? '/dashboard' : '/onboarding')
   } else {
     redirect('/auth/login')
   }
