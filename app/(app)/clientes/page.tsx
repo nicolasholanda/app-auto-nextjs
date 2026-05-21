@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Plus, ChevronRight, User, Phone, Mail } from 'lucide-react'
 import type { Cliente } from '@/lib/types'
+import { initTelefone } from '@/lib/masks'
 
 export default async function ClientesPage() {
   const supabase = await createClient()
@@ -62,7 +63,7 @@ export default async function ClientesPage() {
                         {cliente.telefone && (
                           <span className="flex items-center gap-1 truncate">
                             <Phone className="h-3 w-3" />
-                            {cliente.telefone}
+                            {initTelefone(cliente.telefone)}
                           </span>
                         )}
                         {cliente.email && (

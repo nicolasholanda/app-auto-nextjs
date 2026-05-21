@@ -39,6 +39,7 @@ import {
 } from '@/lib/types'
 import type { Orcamento, OrcamentoStatus, OficinaConfig } from '@/lib/types'
 import { DownloadPDFButton } from './download-pdf-button'
+import { initTelefone } from '@/lib/masks'
 
 interface OrcamentoDetailProps {
   orcamento: Orcamento
@@ -190,7 +191,7 @@ export function OrcamentoDetail({ orcamento, oficina }: OrcamentoDetailProps) {
                   className="flex items-center gap-2 text-sm text-muted-foreground"
                 >
                   <Phone className="h-3 w-3" />
-                  {orcamento.cliente.telefone}
+                  {initTelefone(orcamento.cliente.telefone)}
                 </a>
               )}
               {orcamento.cliente.email && (
