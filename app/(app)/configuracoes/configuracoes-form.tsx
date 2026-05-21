@@ -54,7 +54,6 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
   const [uploadingLogo, setUploadingLogo] = useState(false)
   const [success, setSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [previewVersion, setPreviewVersion] = useState(0)
 
   const [form, setForm] = useState({
     nome_oficina: config?.nome_oficina || '',
@@ -95,8 +94,8 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
         .from('logos')
         .getPublicUrl(filePath)
 
-      setForm((prev) => ({ ...prev, logo_url: publicUrl }))
-      setPreviewVersion(Date.now())
+      const versionedUrl = `${publicUrl.split('?')[0]}?v=${Date.now()}`
+      setForm((prev) => ({ ...prev, logo_url: versionedUrl }))
     } catch {
       setError('Erro ao processar imagem')
     } finally {
@@ -115,7 +114,6 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
 
   const handleRemoveLogo = () => {
     setForm((prev) => ({ ...prev, logo_url: '' }))
-    setPreviewVersion(0)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -276,8 +274,7 @@ export function ConfiguracoesForm({ config, userId }: ConfiguracoesFormProps) {
                   <div className="flex h-28 w-full items-center justify-center rounded-lg border bg-muted/30 p-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      key={previewVersion}
-                      src={`${form.logo_url}?v=${previewVersion}`}
+                      src={form.logo_url}
                       alt="Logo da oficina"
                       className="max-h-full max-w-full object-contain"
                     />
