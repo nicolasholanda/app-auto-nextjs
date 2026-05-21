@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { Card, CardContent } from '@/components/ui/card'
-import { Users, Car, FileText, Clock, CheckCircle } from 'lucide-react'
+import { Users, Car, FileText, Clock, CheckCircle, BadgeCheck } from 'lucide-react'
 
 interface DashboardStatsProps {
   stats: {
@@ -11,6 +11,7 @@ interface DashboardStatsProps {
     totalOrcamentos: number
     orcamentosPendentes: number
     orcamentosAprovados: number
+    orcamentosConcluidos: number
   }
 }
 
@@ -55,6 +56,14 @@ export function DashboardStats({ stats }: DashboardStatsProps) {
       href: '/orcamentos?status=aprovado',
       color: 'text-green-600',
       bg: 'bg-green-50',
+    },
+    {
+      label: 'Concluídos',
+      value: stats.orcamentosConcluidos,
+      icon: BadgeCheck,
+      href: '/orcamentos?status=concluido',
+      color: 'text-teal-600',
+      bg: 'bg-teal-50',
     },
   ]
 

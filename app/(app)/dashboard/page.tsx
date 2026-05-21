@@ -31,6 +31,7 @@ export default async function DashboardPage() {
     totalOrcamentos: orcamentos.length,
     orcamentosPendentes: orcamentos.filter((o) => o.status === 'pendente').length,
     orcamentosAprovados: orcamentos.filter((o) => o.status === 'aprovado').length,
+    orcamentosConcluidos: orcamentos.filter((o) => o.status === 'concluido').length,
   }
 
   return (
@@ -41,7 +42,7 @@ export default async function DashboardPage() {
       />
       <PageContainer>
         <DashboardStats stats={stats} />
-        <RecentOrcamentos orcamentos={orcamentos.slice(0, 5)} />
+        <RecentOrcamentos orcamentos={orcamentos.slice(0, 3)} />
       </PageContainer>
     </>
   )
